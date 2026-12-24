@@ -1,0 +1,8 @@
+**/node_modules/
+**/dist/
+**/.env
+**/.env.*
+!**/.env.example
+*.log
+evaluation/latest-results.json
+.DS_Store

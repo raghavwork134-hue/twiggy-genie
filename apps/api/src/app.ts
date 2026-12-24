@@ -1,0 +1,16 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { env } from './config.js';
+import authRoutes from './routes/auth.js';
+import commerceRoutes from './routes/commerce.js';
+import { authenticate } from './middleware/auth.js';
+import { HttpError } from './utils/http.js';
+export const app=express();
+app.use(helmet());app.use(cors({origin:env.CORS_ORIGIN.split(',').map(s=>s.trim()),credentials:true}));app.use(express.json({limit:'1mb'}));
+app.get('/health',(_req,res)=>res.json({status:'ok',service:'twiggy-commerce-api',timestamp:new Date().toISOString()}));
+app.use('/api/auth',authRoutes);
+app.use('/api/eval',authRoutes);
+app.get('/api/auth/me',authenticate,(req:any,res)=>res.json({user:req.user}));
+app.use('/api',authenticate,commerceRoutes);
+app.use((err:any,_req:any,res:any,_next:any)=>{if(err instanceof HttpError)return res.status(err.status).json({error:{code:err.code,message:err.message}});if(err?.name==='ZodError')return res.status(400).json({error:{code:'VALIDATION_ERROR',message:'Invalid request',details:err.issues}});if(err?.code==='23505')return res.status(409).json({error:{code:'CONFLICT',message:'A record with this value already exists'}});console.error(err);res.status(500).json({error:{code:'INTERNAL_ERROR',message:'Internal server error'}});});

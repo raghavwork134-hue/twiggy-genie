@@ -1,0 +1,8 @@
+{
+  "name": "twiggy-genie",
+  "private": true,
+  "scripts": {
+    "check": "bash scripts/run-checks.sh",
+    "evaluate": "python3 scripts/evaluate.py"
+  }
+}
