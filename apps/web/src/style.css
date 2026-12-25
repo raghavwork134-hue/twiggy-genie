@@ -382,3 +382,189 @@
     width: 32px;
   }
 }
+
+
+/* =========================================
+   DELIVERY ADDRESS CARD
+========================================= */
+
+.address-card {
+  display: block;
+  width: auto;
+  margin: 4px 18px 18px;
+  padding: 20px;
+  border: 1px solid #f0d8c7;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fffaf5 0%, #fff3e9 100%);
+  box-shadow: 0 5px 18px rgba(80, 48, 20, 0.05);
+}
+
+.address-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #302b25;
+  font: 700 14px Manrope, sans-serif;
+}
+
+.address-heading span {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #ffeadc;
+  font-size: 16px;
+}
+
+.address-card p {
+  color: #817568;
+  font-size: 11px;
+  line-height: 1.7;
+  margin: 12px 0 15px;
+}
+
+.address-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 11px;
+  width: 100%;
+}
+
+.address-form textarea {
+  display: block;
+  width: 100%;
+  min-height: 88px;
+  resize: vertical;
+  border: 1px solid #e9dfd2;
+  border-radius: 11px;
+  padding: 13px;
+  font: 12px/1.6 'DM Sans', sans-serif;
+  outline: none;
+  background: #fff;
+  color: #302b25;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.address-form textarea::placeholder {
+  color: #aaa094;
+}
+
+.address-form textarea:focus {
+  border-color: #e96c39;
+  box-shadow: 0 0 0 3px rgba(233, 108, 57, 0.10);
+}
+
+.address-form button {
+  align-self: flex-end;
+  min-height: 39px;
+  border: 0;
+  border-radius: 10px;
+  padding: 0 17px;
+  background: #e96c39;
+  color: white;
+  font: 600 11px 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.address-form button:hover:not(:disabled) {
+  background: #d85d2b;
+  transform: translateY(-1px);
+}
+
+.address-form button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.address-form .error {
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: #fff0ed;
+  color: #b34232;
+  font-size: 11px;
+}
+
+@media (max-width: 760px) {
+  .address-card {
+    margin: 4px 12px 16px;
+    padding: 15px;
+  }
+
+  .address-form button {
+    width: 100%;
+  }
+}
+
+
+/* ADDRESS SAVED SUCCESS CARD */
+
+.address-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin: 4px 18px 18px;
+  padding: 17px;
+  border: 1px solid #d8eadb;
+  border-radius: 14px;
+  background: #f3faf3;
+}
+
+.success-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #e2f2e4;
+  color: #42885a;
+}
+
+.success-content {
+  flex: 1;
+}
+
+.success-content b {
+  font: 700 13px Manrope;
+  color: #356d46;
+}
+
+.success-content p {
+  margin: 6px 0 12px;
+  color: #66816b;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.success-content button {
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 15px;
+  background: #47875a;
+  color: white;
+  font: 600 11px 'DM Sans';
+  cursor: pointer;
+}
+
+.success-content button:hover {
+  background: #356d46;
+}
+
+.success-content button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 760px) {
+  .address-success {
+    margin-left: 12px;
+    margin-right: 12px;
+  }
+
+  .success-content button {
+    width: 100%;
+  }
+}

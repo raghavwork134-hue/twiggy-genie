@@ -154,6 +154,11 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [cart, setCart] = useState<any>(null);
+  const [showAddressForm, setShowAddressForm] = useState(false);
+  const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [savingAddress, setSavingAddress] = useState(false);
+  const [addressError, setAddressError] = useState('');
+  const [addressSaved, setAddressSaved] = useState(false);
 
   const [showToken, setShowToken] = useState(
     !localStorage.getItem('twiggy_token')
@@ -209,6 +214,59 @@ export default function App() {
       // Cart refresh failures should not interrupt chat.
     }
   }
+
+  async function saveDeliveryAddress() {
+  const address = deliveryAddress.trim();
+
+  if (address.length < 5) {
+    setAddressError('Please enter a valid delivery address (at least 5 characters).');
+    return;
+  }
+
+  if (!token) {
+    setShowToken(true);
+    return;
+  }
+
+  setSavingAddress(true);
+  setAddressError('');
+
+  try {
+    const response = await fetch(
+      (import.meta.env.VITE_COMMERCE_API_URL ||
+        'http://localhost:4000') + '/api/eval/me',
+      {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          address_line: address,
+        }),
+      }
+    );
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || `Could not save address (${response.status})`
+      );
+    }
+
+    setShowAddressForm(false);
+    setDeliveryAddress('');
+    setAddressSaved(true);
+    setError('');
+  } catch (e) {
+    setAddressError(
+      e instanceof Error ? e.message : 'Could not save delivery address.'
+    );
+  } finally {
+    setSavingAddress(false);
+  }
+}
 
   useEffect(() => {
   return () => {
@@ -321,8 +379,8 @@ function toggleVoiceInput() {
 }
 
 
-  async function send() {
-    const text = input.trim();
+  async function send(messageText?: string) {
+  const text = (messageText ?? input).trim();
 
     if (!text || busy) return;
 
@@ -442,6 +500,15 @@ function toggleVoiceInput() {
         }
       }
 
+      // Detect when order preview requires a delivery address.
+    if (
+    /no delivery address|delivery address.*(missing|required|profile)|profile.*no delivery address|please add.*address|add a delivery address/i.test(
+        assistant
+    )
+    ) {
+    setShowAddressForm(true);
+    setAddressError('');
+    }
       // Refresh cart after the complete assistant response.
       void refreshCart();
       // Speak only after the complete response has arrived.
@@ -563,6 +630,80 @@ function toggleVoiceInput() {
 
               {error && <div className="error">{error}</div>}
             </div>
+
+            {showAddressForm && (
+            <div className="address-card">
+                <div className="address-heading">
+                <b>Delivery address required</b>
+                <span>📍</span>
+                </div>
+
+                <p>
+                Add your delivery address so Twiggy Genie can calculate
+                delivery charges and prepare your order preview.
+                </p>
+
+                <form
+                className="address-form"
+                onSubmit={(event) => {
+                    event.preventDefault();
+                    void saveDeliveryAddress();
+                }}
+                >
+                <textarea
+                    value={deliveryAddress}
+                    onChange={(event) => {
+                    setDeliveryAddress(event.target.value);
+                    setAddressError('');
+                    }}
+                    placeholder="House / Flat, Street, Locality, City"
+                    rows={3}
+                    disabled={savingAddress}
+                    required
+                />
+
+                {addressError && (
+                    <div className="error">{addressError}</div>
+                )}
+
+                <button
+                    type="submit"
+                    disabled={savingAddress || deliveryAddress.trim().length < 5}
+                >
+                    {savingAddress ? 'Saving address...' : 'Save delivery address'}
+                </button>
+                </form>
+            </div>
+            )}
+
+                        {addressSaved && (
+              <div className="address-success">
+                <div className="success-icon">
+                  <CheckCircle2 size={20} />
+                </div>
+
+                <div className="success-content">
+                  <b>Delivery address saved!</b>
+                  <p>
+                    Your address has been added to your profile.
+                    You're ready to preview your order.
+                  </p>
+
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      setAddressSaved(false);
+                      void send(
+                        'Preview my order again and show me the complete bill, including delivery charges and total.'
+                      );
+                    }}
+                  >
+                    {busy ? 'Preparing preview...' : 'Preview my order'}
+                  </button>
+                </div>
+              </div>
+            )}
 
             {messages.length === 1 && (
               <div className="context-card">
