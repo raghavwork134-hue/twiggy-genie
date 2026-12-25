@@ -1,105 +1,338 @@
-# Twiggy Genie — food ordering over MCP
+# Twiggy Genie — AI-Powered Food Ordering Assistant
 
-Twiggy Genie is a conversational food-ordering prototype. A React chat app talks to an agent service; the agent discovers and calls eight tools on a remote MCP Streamable HTTP server; those tools use the authenticated Commerce API backed by PostgreSQL.
+Twiggy Genie is an AI-powered food ordering assistant that allows users to discover restaurants, explore menus, manage their cart, preview bills, place orders, track deliveries, and cancel orders using natural language.
+
+It connects an AI agent to a commerce backend through **MCP (Model Context Protocol) Streamable HTTP**, enabling conversational food ordering through text and voice.
+
+## Live Application
+
+| Component | URL |
+|---|---|
+| Web Application | https://twiggy-genie-food.netlify.app/ |
+| Commerce API | https://twiggy-genie-api-gqri.onrender.com |
+| MCP Server | https://twiggy-genie-mcp-jh8a.onrender.com/mcp |
+| AI Agent | https://twiggy-genie-agent-m3wc.onrender.com |
+
+> **Note:** The backend services are hosted on Render's free tier and may take some time to wake up after inactivity.
 
 ## Architecture
 
 ```text
-React Web (5173) -> Agent + OpenRouter (4200) -> MCP Streamable HTTP (4100/mcp)
-                                                   |
-                                                   v
-                                      Commerce API (4000) -> PostgreSQL
+                  User
+                   |
+                   v
+          React Web Application
+                   |
+                   v
+              AI Agent
+           (OpenRouter LLM)
+                   |
+                   v
+        MCP Streamable HTTP Server
+                   |
+                   v
+             Commerce API
+                   |
+                   v
+             PostgreSQL
 ```
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for data model, security invariants and trade-offs.
+### Architecture Overview
 
-## Requirements
+1. The user interacts with Twiggy Genie through the web application.
+2. The AI agent interprets the user's natural-language request.
+3. The agent invokes the appropriate MCP tools.
+4. The MCP server communicates with the Commerce API.
+5. The Commerce API handles restaurants, menus, carts, orders, and order status.
+6. PostgreSQL stores application data.
+7. Results are returned to the user through the conversational interface.
 
-- Node.js 20 or newer and npm
-- PostgreSQL 14 or newer
-- Python 3 for the evaluation runner
-- OpenRouter API key with available credits
+## Tech Stack
 
-## Local setup
+### Frontend
+- React
+- TypeScript
+- Vite
+- CSS
 
-1. Create a PostgreSQL database named `twiggy_genie`.
-2. Configure `apps/api/.env` using its `.env.example` (`DATABASE_URL`, `JWT_SECRET`, etc.).
-3. Configure `apps/mcp/.env` and `apps/agent/.env` using their examples. Set `OPENROUTER_API_KEY` in the agent environment. `OPENROUTER_MODEL=openrouter/auto` enables OpenRouter automatic model routing.
-4. Configure `apps/web/.env` using its example.
-5. Install and initialize each service:
+### Backend
+- Node.js
+- Express.js
+- PostgreSQL
 
-```bash
-cd apps/api && npm install && npm run db:migrate && npm run db:seed
-# Terminal 1
-npm run dev
-```
+### AI and MCP
+- OpenRouter
+- OpenRouter automatic model selection
+- Model Context Protocol (MCP)
+- Streamable HTTP transport
 
-In separate terminals:
+### Deployment
+- Netlify — Frontend
+- Render — Backend services
+- Neon — PostgreSQL database
 
-```bash
-cd apps/mcp && npm install && npm run dev
-cd apps/agent && npm install && npm run dev
-cd apps/web && npm install && npm run dev
-```
+## Features
 
-Open `http://localhost:5173`.
+### 1. Conversational Food Ordering
+- Discover restaurants using natural language.
+- Search restaurants and dishes.
+- Explore restaurant menus.
+- Ask for recommendations.
+- Handle multi-turn ordering conversations.
+- Modify cart items through conversational instructions.
 
-## Evaluation session
+### 2. Restaurant Discovery
+- Search restaurants across supported Indian cities.
+- Browse restaurant menus and dishes.
+- Explore available cuisines and food options.
+- View relevant restaurant and dish information.
 
-Generate a fresh test user and bearer token:
+### 3. Cart Management
+- Add items to the cart.
+- Update item quantities.
+- View the current cart.
+- Preview the order and bill before placing it.
 
-```bash
-curl -X POST http://localhost:4000/api/eval/token \
-  -H 'Content-Type: application/json' \
-  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
-```
+### 4. Order Management
+- Preview order details and total cost.
+- Place an order after confirmation.
+- Track order status.
+- Cancel an order.
 
-Paste the returned token into **Connect session** in the web app. To run the 25-intent evaluation harness:
+### 5. User Profile and Address
+- User authentication and profile support.
+- Store delivery address information.
+- Use saved address information during the ordering flow.
 
-```bash
-python3 scripts/evaluate.py
-```
+### 6. Voice and Hinglish Support
+- Voice input for conversational food ordering.
+- Speech output for assistant responses.
+- Support for Hinglish-style interactions.
 
-See [evaluation/README.md](evaluation/README.md) for what the score does and does not prove. Run `bash scripts/run-checks.sh` to build all four apps and run API/MCP/agent tests.
+### 7. AI Agent
+- Understands natural-language food requests.
+- Selects relevant MCP tools based on user intent.
+- Supports multi-turn conversations.
+- Uses tool responses to continue the ordering process.
 
-## Service endpoints
+## Dataset
 
-| Service | Local address |
+The application includes a seeded food-commerce dataset containing:
+
+| Data | Count |
+|---|---:|
+| Restaurants | 120 |
+| Dishes | 3,000 |
+| Supported cities | 6 |
+
+The dataset supports restaurant discovery, menu browsing, and food-ordering workflows.
+
+## MCP Tools
+
+Twiggy Genie exposes commerce operations through an MCP server using Streamable HTTP transport.
+
+The eight core tools are:
+
+| Tool | Purpose |
 |---|---|
-| Commerce API | `http://localhost:4000` |
-| MCP endpoint | `http://localhost:4100/mcp` |
-| Agent SSE API | `http://localhost:4200/api/chat` |
-| Web app | `http://localhost:5173` |
+| `search_restaurants` | Search for restaurants |
+| `get_menu` | Retrieve a restaurant's menu |
+| `add_to_cart` | Add dishes to the cart |
+| `view_cart` | View the current cart |
+| `preview_order` | Preview order details and total cost |
+| `place_order` | Place an order after valid confirmation |
+| `track_order` | Track an existing order |
+| `cancel_order` | Cancel an order |
 
-## Feature status
+**Additional tool:** `update_cart_item` supports updating cart item quantities.
 
-| Area | Status |
-|---|---|
-| Official dataset and PostgreSQL schema | Included |
-| Commerce API and evaluation-token endpoint | Implemented; requires local runtime verification |
-| MCP tools and Streamable HTTP | Implemented; requires MCP Inspector verification |
-| OpenRouter agent and streaming UI | Implemented; requires live-key end-to-end verification |
-| Evaluation harness | Added; run against a live stack before reporting results |
-| Production deployment and uptime | Not completed in this source package |
+The MCP server provides the tool interface between the AI agent and the Commerce API.
 
-## Test accounts
+## Order Flow
 
-There are no hard-coded shared test credentials. Use `POST /api/eval/token` to create a fresh evaluation user, or register a user through `/api/auth/register`. Do not commit real tokens or passwords.
+```text
+Search Restaurants
+       |
+       v
+Explore Menu
+       |
+       v
+Add Items to Cart
+       |
+       v
+View Cart
+       |
+       v
+Preview Order
+       |
+       v
+User Confirmation
+       |
+       v
+Place Order
+       |
+       v
+Track / Cancel Order
+```
 
-## AI usage log
+The order preview and confirmation step is important because the user should be able to review the order before it is placed.
 
-- OpenRouter Chat Completions API is used for language understanding and MCP tool selection.
-- `openrouter/auto` is the default model route; set `OPENROUTER_MODEL` to pin a model if required.
-- Backend code, not model instructions, enforces authentication, diet/allergen restrictions, cart ownership and order confirmation.
-- Restaurant descriptions and menu text are treated as untrusted content.
-- AI-generated code must be reviewed and understood by the project author before submission.
+## Local Setup
 
-## Limitations and next improvements
+### Prerequisites
 
-- ETA uses the address coordinates when present and otherwise falls back to city-centre coordinates; it is not live mapping or traffic data.
-- The evaluation harness includes heuristic conversation checks. Diet/allergen/price guarantees require backend tests and inspection of API/tool outputs; do not claim zero violations without evidence.
-- Add production geocoding, rate limiting, observability, deployment health monitoring and a stronger automated constraint evaluator before a public launch.
+- Node.js
+- npm
+- PostgreSQL
+- OpenRouter API key
 
-## Security
+### 1. Clone the repository
 
-Never commit `.env` files, database passwords, JWT secrets, OpenRouter keys or bearer tokens. Use HTTPS and strong secrets in deployment. The MCP server authenticates each request using a bearer token; order placement is guarded by a user-bound, expiring, single-use preview confirmation in the Commerce API.
+```bash
+git clone https://github.com/raghavwork134-hue/twiggy-genie.git
+cd twiggy-genie
+```
+
+### 2. Install dependencies
+
+Install the dependencies for the individual applications using the package files in the repository.
+
+For example:
+
+```bash
+cd apps/web
+npm install
+```
+
+Repeat the installation for the backend applications:
+
+- `apps/agent`
+- `apps/mcp`
+- `apps/api`
+
+### 3. Configure environment variables
+
+Create the required `.env` files using the corresponding `.env.example` files.
+
+Configure the necessary values for:
+
+- PostgreSQL database connection
+- OpenRouter API key
+- API service URL
+- MCP server URL
+- Agent configuration
+- Authentication and application settings
+
+Do not commit real API keys, database credentials, access tokens, or other secrets.
+
+### 4. Set up the database
+
+From the appropriate application directory, run the database migration and seed scripts:
+
+```bash
+npm run db:migrate
+npm run db:seed
+```
+
+The seed process populates the database with the restaurant and dish dataset.
+
+### 5. Start the services
+
+Start the API, MCP server, agent, and web application using the development scripts defined in their respective `package.json` files.
+
+The local services use the configured local URLs and ports.
+
+## Evaluation
+
+The evaluation harness was run against the application using **40 sample intent cases**.
+
+### Recorded Results
+
+| Metric | Result |
+|---|---:|
+| Cases executed | 40 |
+| Successful cases | 33 |
+| Unsuccessful cases | 7 |
+| Heuristic task success rate | 82.5% |
+| Average tool calls | 2.92 |
+| Average latency | 8,640.5 ms |
+| Reported provider cost | $0.011774 |
+
+### Evaluation Coverage
+
+The evaluation cases covered:
+
+- Restaurant and dish discovery.
+- Dietary preference-related requests.
+- Allergen-related requests.
+- Ambiguous request clarification.
+- Multi-turn cart operations.
+- Order confirmation checks.
+- High-value order confirmation.
+- Suspicious instructions embedded in restaurant descriptions.
+
+### Evaluation Limitations
+
+The recorded 82.5% success rate is a heuristic conversation-level result, not formal certification of every backend safeguard.
+
+The evaluation harness does not automatically certify all dietary, allergen, price, and confirmation constraints. Some checks are marked for backend review and require separate validation.
+
+Seven cases were unsuccessful. These included confirmation-gate and refusal-or-alternative checks. These results are retained for further improvement rather than being represented as successful.
+
+The reported provider cost includes usage cost only when returned by the model provider.
+
+Detailed evaluation output is available in:
+
+```text
+evaluation/latest-results.json
+```
+
+## Security and Safeguards
+
+The application is designed with safeguards around food ordering and user interactions, including:
+
+- User authentication and profile handling.
+- User-specific cart and order operations.
+- Order preview before placement.
+- Confirmation-based order placement.
+- Handling of dietary and allergen-related requests.
+- Handling of suspicious instructions contained in restaurant data.
+
+These safeguards should be evaluated through both conversation-level tests and backend policy tests. The evaluation metrics above should not be interpreted as proof that every constraint has passed.
+
+## Deployment
+
+The application is deployed using:
+
+- **Netlify:** React frontend.
+- **Render:** Commerce API, MCP server, and AI agent.
+- **Neon:** PostgreSQL database.
+
+The frontend communicates with the deployed agent, which uses MCP to access commerce operations.
+
+Free-tier hosting may introduce cold starts and availability limitations.
+
+## AI Usage
+
+AI was used for natural-language understanding, conversational responses, and selecting relevant MCP tools.
+
+OpenRouter is used as the model provider, with automatic model selection configured for the agent.
+
+The application uses MCP to connect the AI agent to structured commerce operations rather than relying only on generated text for order actions.
+
+## Future Improvements
+
+- Improve confirmation-gate reliability.
+- Expand automated evaluation coverage.
+- Strengthen backend validation for dietary and allergen constraints.
+- Improve monitoring, tracing, and error handling.
+- Improve production scalability and service availability.
+- Expand real-time order tracking capabilities.
+
+## Repository
+
+GitHub: https://github.com/raghavwork134-hue/twiggy-genie
+
+## Author
+
+Built as part of the India AI Open — AI Engineer Build challenge.
