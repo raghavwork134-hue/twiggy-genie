@@ -1,6 +1,6 @@
 # Evaluation
 
-Run at least 25 official sample intents against the running application:
+The project includes an evaluation harness for running official sample intents against the deployed application.
 
 ```bash
 python3 scripts/evaluate.py
