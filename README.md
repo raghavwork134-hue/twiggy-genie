@@ -15,6 +15,52 @@ It connects an AI agent to a commerce backend through **MCP (Model Context Proto
 
 > **Note:** The backend services are hosted on Render's free tier and may take some time to wake up after inactivity.
 
+## Accessing the Application
+
+Twiggy Genie uses an evaluation-token-based connection flow instead of traditional username/password authentication.
+
+### Steps to Access the Live Demo
+
+**Step 1 — Open the application**
+
+Visit: https://twiggy-genie-food.netlify.app/
+
+**Step 2 — Generate an evaluation token**
+
+Open Mac Terminal, VS Code terminal, or any terminal with `curl` installed.
+
+Run:
+
+```bash
+curl -X POST "https://twiggy-genie-api-gqri.onrender.com/api/eval/token" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "diet": "veg",
+    "city": "Delhi"
+  }'
+```
+
+The API generates an evaluation token based on the selected dietary preference and city.
+
+Supported values:
+
+- **Diet:** `veg`, `jain`, `eggetarian`, `nonveg`
+- **City:** `Bengaluru`, `Mumbai`, `Delhi`, `Hyderabad`, `Chennai`, `Pune`
+
+Copy the generated token from the API response.
+
+**Step 3 — Connect to Twiggy Genie**
+
+1. Return to the web application.
+2. Paste the generated token into the token field.
+3. Click **Connect**.
+
+**Step 4 — Start ordering**
+
+Interact with Twiggy Genie using natural language or voice to discover restaurants, explore menus, manage your cart, preview orders, and use the available ordering features.
+
+> Each reviewer should generate their own token. Do not share or publish generated access tokens.
+
 ## Architecture
 
 ```text
@@ -100,10 +146,11 @@ It connects an AI agent to a commerce backend through **MCP (Model Context Proto
 - Cancel an order.
 
 ### 5. User Profile and Address
-- User authentication and profile support.
-- Store delivery address information.
-- Use saved address information during the ordering flow.
-
+- Evaluation-token-based user access.
+- Maintain user-specific dietary preferences and profile information.
+- Collect and save delivery address information through conversation.
+- Reuse saved address information during order preview and checkout.
+  
 ### 6. Voice and Hinglish Support
 - Voice input for conversational food ordering.
 - Speech output for assistant responses.
@@ -114,6 +161,26 @@ It connects an AI agent to a commerce backend through **MCP (Model Context Proto
 - Selects relevant MCP tools based on user intent.
 - Supports multi-turn conversations.
 - Uses tool responses to continue the ordering process.
+
+## Bonus Features
+
+Twiggy Genie also includes additional features that enhance the food-ordering experience:
+
+### 1. Voice-Based Interaction
+- Users can interact with the assistant using voice input.
+- Supports spoken responses through text-to-speech.
+
+### 2. Hinglish Support
+- Supports conversational interactions in Hinglish.
+- Makes food ordering more accessible through natural, informal language.
+
+### 3. Context-Aware Suggestions
+- Provides food recommendations based on the time of day.
+- Suggests relevant meal options for breakfast, lunch, evening snacks, and dinner.
+
+### 4. Conversational Address Collection
+- Collects missing delivery-address information during the ordering conversation.
+- Allows the user to save the address and continue with order preview.
 
 ## Dataset
 
@@ -281,11 +348,7 @@ Seven cases were unsuccessful. These included confirmation-gate and refusal-or-a
 
 The reported provider cost includes usage cost only when returned by the model provider.
 
-Detailed evaluation output is available in:
-
-```text
-evaluation/latest-results.json
-```
+Detailed per-case evaluation output was generated locally and is retained for development and further analysis.
 
 ## Security and Safeguards
 
